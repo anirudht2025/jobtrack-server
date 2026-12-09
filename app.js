@@ -28,7 +28,10 @@ if (isProduction && !process.env.CLIENT_ORIGIN) {
   throw new Error("CLIENT_ORIGIN is not configured for production.");
 }
 
-const allowedOrigins = [process.env.CLIENT_ORIGIN].filter(Boolean);
+const allowedOrigins = (process.env.CLIENT_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 if (!isProduction) {
   allowedOrigins.push("http://localhost:5173");

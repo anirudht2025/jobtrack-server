@@ -5,6 +5,19 @@ const { OAuth2Client } = require("google-auth-library");
 
 const googleAuthClient = new OAuth2Client();
 
+function serializeUser(user) {
+  return {
+    id: user._id.toString(),
+    name: user.name || "",
+    email: user.email,
+    address: user.address || "",
+    portfolioUrl: user.portfolioUrl || "",
+    linkedinUrl: user.linkedinUrl || "",
+    githubUrl: user.githubUrl || "",
+    leetcodeUrl: user.leetcodeUrl || "",
+  };
+}
+
 // This fake hash helps keep login checks for unknown emails similar in duration.
 const dummyPasswordHashPromise = hashPassword("jobtrack-dummy-password");
 
@@ -101,17 +114,7 @@ async function login(req, res) {
 
     return res.status(200).json({
       message: "You’re logged in.",
-      user: {
-        id: user._id.toString(),
-        name: user.name || "",
-        email: user.email,
-        address: user.address || "",
-        portfolioUrl: user.portfolioUrl || "",
-        linkedinUrl: user.linkedinUrl || "",
-        githubUrl: user.githubUrl || "",
-        leetcodeUrl: user.leetcodeUrl || "",
-        otherProfileUrl: user.otherProfileUrl || "",
-      },
+      user: serializeUser(user),
       csrfToken,
     });
   } catch (error) {
@@ -185,17 +188,7 @@ async function googleSignIn(req, res) {
 
     return res.status(200).json({
       message: "You’re logged in.",
-      user: {
-        id: user._id.toString(),
-        name: user.name || "",
-        email: user.email,
-        address: user.address || "",
-        portfolioUrl: user.portfolioUrl || "",
-        linkedinUrl: user.linkedinUrl || "",
-        githubUrl: user.githubUrl || "",
-        leetcodeUrl: user.leetcodeUrl || "",
-        otherProfileUrl: user.otherProfileUrl || "",
-      },
+      user: serializeUser(user),
       csrfToken,
     });
   } catch (error) {
@@ -222,7 +215,7 @@ async function getCurrentUser(req, res) {
 
   try {
     const user = await User.findById(req.session.userId).select(
-      "name email address portfolioUrl linkedinUrl githubUrl leetcodeUrl otherProfileUrl",
+      "name email address portfolioUrl linkedinUrl githubUrl leetcodeUrl",
     );
 
     if (!user) {
@@ -232,17 +225,7 @@ async function getCurrentUser(req, res) {
     }
 
     return res.status(200).json({
-      user: {
-        id: user._id.toString(),
-        name: user.name || "",
-        email: user.email,
-        address: user.address || "",
-        portfolioUrl: user.portfolioUrl || "",
-        linkedinUrl: user.linkedinUrl || "",
-        githubUrl: user.githubUrl || "",
-        leetcodeUrl: user.leetcodeUrl || "",
-        otherProfileUrl: user.otherProfileUrl || "",
-      },
+      user: serializeUser(user),
     });
   } catch (error) {
     console.error("Session restore failed:", error?.name || "UnknownError");
@@ -272,22 +255,11 @@ async function updateProfile(req, res) {
       linkedinUrl: req.body.linkedinUrl,
       githubUrl: req.body.githubUrl,
       leetcodeUrl: req.body.leetcodeUrl,
-      otherProfileUrl: req.body.otherProfileUrl,
     });
     await user.save();
 
     return res.status(200).json({
-      user: {
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        address: user.address,
-        portfolioUrl: user.portfolioUrl,
-        linkedinUrl: user.linkedinUrl,
-        githubUrl: user.githubUrl,
-        leetcodeUrl: user.leetcodeUrl,
-        otherProfileUrl: user.otherProfileUrl,
-      },
+      user: serializeUser(user),
     });
   } catch (error) {
     console.error("Profile update failed:", error?.name || "UnknownError");

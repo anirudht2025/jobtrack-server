@@ -33,6 +33,8 @@ async function getDashboardSummary(req, res) {
       recentApplications,
       groupedActivity,
       funnelCounts,
+      platformBreakdown,
+      resumeBreakdown,
       upcomingInterviews,
       upcomingFollowUps,
     ] =
@@ -149,6 +151,129 @@ async function getDashboardSummary(req, res) {
             },
           },
         ]),
+        Application.aggregate([
+          { $match: { owner: ownerId } },
+          {
+            $project: {
+              platform: 1,
+              statusesSeen: {
+                $setUnion: [
+                  {
+                    $map: {
+                      input: { $ifNull: ["$statusHistory", []] },
+                      as: "entry",
+                      in: "$$entry.status",
+                    },
+                  },
+                  ["$status"],
+                ],
+              },
+            },
+          },
+          {
+            $group: {
+              _id: "$platform",
+              total: { $sum: 1 },
+              submittedCount: {
+                $sum: {
+                  $cond: [
+                    { $gt: [{ $size: { $setIntersection: ["$statusesSeen", submittedStages] } }, 0] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              responseCount: {
+                $sum: {
+                  $cond: [
+                    { $gt: [{ $size: { $setIntersection: ["$statusesSeen", responseStages] } }, 0] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              interviewCount: {
+                $sum: {
+                  $cond: [
+                    { $gt: [{ $size: { $setIntersection: ["$statusesSeen", interviewStages] } }, 0] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              offerCount: {
+                $sum: {
+                  $cond: [{ $in: ["Offer", "$statusesSeen"] }, 1, 0],
+                },
+              },
+            },
+          },
+          { $sort: { submittedCount: -1, total: -1, _id: 1 } },
+        ]),
+        Application.aggregate([
+          {
+            $match: {
+              owner: ownerId,
+              "resumeUsed.roleTitle": { $exists: true, $nin: [null, ""] },
+            },
+          },
+          {
+            $project: {
+              roleTitle: "$resumeUsed.roleTitle",
+              statusesSeen: {
+                $setUnion: [
+                  {
+                    $map: {
+                      input: { $ifNull: ["$statusHistory", []] },
+                      as: "entry",
+                      in: "$$entry.status",
+                    },
+                  },
+                  ["$status"],
+                ],
+              },
+            },
+          },
+          {
+            $group: {
+              _id: "$roleTitle",
+              total: { $sum: 1 },
+              submittedCount: {
+                $sum: {
+                  $cond: [
+                    { $gt: [{ $size: { $setIntersection: ["$statusesSeen", submittedStages] } }, 0] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              responseCount: {
+                $sum: {
+                  $cond: [
+                    { $gt: [{ $size: { $setIntersection: ["$statusesSeen", responseStages] } }, 0] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              interviewCount: {
+                $sum: {
+                  $cond: [
+                    { $gt: [{ $size: { $setIntersection: ["$statusesSeen", interviewStages] } }, 0] },
+                    1,
+                    0,
+                  ],
+                },
+              },
+              offerCount: {
+                $sum: {
+                  $cond: [{ $in: ["Offer", "$statusesSeen"] }, 1, 0],
+                },
+              },
+            },
+          },
+          { $sort: { submittedCount: -1, total: -1, _id: 1 } },
+        ]),
         Application.find({
           owner: ownerId,
           interviewAt: { $gte: now },
@@ -217,6 +342,22 @@ async function getDashboardSummary(req, res) {
             interviewCount: 0,
             offerCount: 0,
           },
+      platformBreakdown: platformBreakdown.map((item) => ({
+        platform: item._id,
+        total: item.total,
+        submittedCount: item.submittedCount,
+        responseCount: item.responseCount,
+        interviewCount: item.interviewCount,
+        offerCount: item.offerCount,
+      })),
+      resumeBreakdown: resumeBreakdown.map((item) => ({
+        roleTitle: item._id,
+        total: item.total,
+        submittedCount: item.submittedCount,
+        responseCount: item.responseCount,
+        interviewCount: item.interviewCount,
+        offerCount: item.offerCount,
+      })),
       recentApplications: recentApplications.map((application) => ({
         id: application._id.toString(),
         company: application.company,

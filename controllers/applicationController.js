@@ -1,5 +1,6 @@
 const Application = require("../models/Application");
 const Resume = require("../models/Resume");
+const { extractJobFromUrl } = require("../services/jobExtractorService");
 
 function serializeApplication(application) {
   return {
@@ -297,10 +298,22 @@ async function deleteApplication(req, res) {
   }
 }
 
+async function extractApplicationFromUrl(req, res) {
+  try {
+    const result = await extractJobFromUrl(req.body.url);
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(400).json({
+      error: error?.message || "Unable to inspect this URL.",
+    });
+  }
+}
+
 module.exports = {
   createApplication,
   listApplications,
   updateApplication,
   getApplication,
   deleteApplication,
+  extractApplicationFromUrl,
 };

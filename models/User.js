@@ -13,7 +13,6 @@ const userSchema = new mongoose.Schema(
     linkedinUrl: { type: String, trim: true, default: "", maxlength: 2048 },
     githubUrl: { type: String, trim: true, default: "", maxlength: 2048 },
     leetcodeUrl: { type: String, trim: true, default: "", maxlength: 2048 },
-    otherProfileUrl: { type: String, trim: true, default: "", maxlength: 2048 },
     email: {
       type: String,
       required: true,

@@ -49,7 +49,6 @@ const updateProfileSchema = z.strictObject({
   linkedinUrl: profileUrl,
   githubUrl: profileUrl,
   leetcodeUrl: profileUrl,
-  otherProfileUrl: profileUrl,
 });
 
 module.exports = {

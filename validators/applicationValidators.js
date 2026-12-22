@@ -112,8 +112,20 @@ const listApplicationsQuerySchema = z.strictObject({
   sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
 
+const extractApplicationUrlSchema = z.strictObject({
+  url: z
+    .string()
+    .trim()
+    .url("Enter a valid HTTP or HTTPS URL.")
+    .refine((value) => {
+      const url = new URL(value);
+      return url.protocol === "http:" || url.protocol === "https:";
+    }, "Job URLs must use HTTP or HTTPS."),
+});
+
 module.exports = {
   createApplicationSchema,
   updateApplicationSchema,
   listApplicationsQuerySchema,
+  extractApplicationUrlSchema,
 };

@@ -6,6 +6,7 @@ const {
   createApplicationSchema,
   updateApplicationSchema,
   listApplicationsQuerySchema,
+  extractApplicationUrlSchema,
 } = require("../validators/applicationValidators");
 const {
   createApplication,
@@ -13,6 +14,7 @@ const {
   updateApplication,
   getApplication,
   deleteApplication,
+  extractApplicationFromUrl,
 } = require("../controllers/applicationController");
 
 const router = express.Router();
@@ -22,6 +24,13 @@ router.get(
   requireAuth,
   validateQuery(listApplicationsQuerySchema),
   listApplications,
+);
+
+router.post(
+  "/extract",
+  requireAuth,
+  validateBody(extractApplicationUrlSchema),
+  extractApplicationFromUrl,
 );
 
 router.get("/:applicationId", requireAuth, getApplication);
